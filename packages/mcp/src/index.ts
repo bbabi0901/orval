@@ -744,7 +744,9 @@ const generateHttpClientFiles = async (
     Object.values(verbOptions).map(async (verbOption) => {
       const fullRoute = getFullRoute(
         verbOption.route,
-        context.spec.servers,
+        verbOption.originalOperation.servers ??
+          context.spec.paths?.[verbOption.pathRoute]?.servers ??
+          context.spec.servers,
         output.baseUrl,
       );
 

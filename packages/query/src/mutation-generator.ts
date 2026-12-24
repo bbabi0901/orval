@@ -105,17 +105,20 @@ interface OperationRouteInfo {
   method: string;
   /** true when the route has path params that lack a default value */
   hasRequiredPathParams: boolean;
+  servers?: OpenApiServerObject[];
 }
 
 interface SpecPathItem {
   $ref?: string;
   parameters?: SpecParameter[];
+  servers?: OpenApiServerObject[];
   [method: string]: unknown;
 }
 
 interface SpecOperation {
   operationId?: string;
   parameters?: SpecParameter[];
+  servers?: OpenApiServerObject[];
 }
 
 interface SpecParameter {
@@ -200,8 +203,15 @@ const findOperationInfo = (
       // Match both raw operationId and its camelCase generated name
       if (opId !== operationName && camel(opId) !== operationName) continue;
 
+      const servers = operation.servers ?? pathItem.servers;
+
       if (!routePath.includes('{')) {
-        return { route: routePath, method, hasRequiredPathParams: false };
+        return {
+          route: routePath,
+          method,
+          hasRequiredPathParams: false,
+          servers,
+        };
       }
 
       const rawParams = [
@@ -227,7 +237,7 @@ const findOperationInfo = (
         (p) => p.schema?.default === undefined && p.default === undefined,
       );
 
-      return { route: routePath, method, hasRequiredPathParams };
+      return { route: routePath, method, hasRequiredPathParams, servers };
     }
   }
   return undefined;
@@ -450,7 +460,11 @@ const createGenerateInvalidateFilter = (
         // prefix must carry the same `baseUrl` – otherwise the predicate /
         // partial key never matches a baseUrl-prefixed cache key. `prefix`
         // has no path params, so `getFullRoute` just concatenates the base.
-        const prefixWithBase = getFullRoute(getRoute(prefix), servers, baseUrl);
+        const prefixWithBase = getFullRoute(
+          getRoute(prefix),
+          info.servers ?? servers,
+          baseUrl,
+        );
         // Mirror the verb prefix that `getQueryKeyVerbPrefix` injects into
         // non-GET Query keys; without this, the predicate / partial key
         // would never match a verb-prefixed cache key and the broad

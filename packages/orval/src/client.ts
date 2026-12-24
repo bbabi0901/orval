@@ -21,6 +21,8 @@ import {
   generateDependencyImports,
   getBaseUrlRuntimeImports,
   getFormatTypeFunctionImports,
+  getFullRoute,
+  getRoute,
   getStandardSchemaHelper,
   isFunction,
   OutputClient,
@@ -508,13 +510,24 @@ export const generateOperations = (
   return asyncReduce(
     verbsOptions,
     async (acc, verbOption) => {
+      const operationServers = verbOption.originalOperation.servers;
+      const verbGeneratorOptions = operationServers
+        ? {
+            ...options,
+            route: getFullRoute(
+              getRoute(options.pathRoute),
+              operationServers,
+              output.baseUrl,
+            ),
+          }
+        : options;
       const { client: generatorClient } = await getGeneratorClient(
         outputClient,
         output,
       );
       const client = await generatorClient(
         verbOption,
-        options,
+        verbGeneratorOptions,
         outputClient,
         output,
       );
@@ -548,7 +561,7 @@ export const generateOperations = (
           .map(async (entry) => {
             const generated = await invokeMockGenerator(
               verbOption,
-              options,
+              verbGeneratorOptions,
               entry,
             );
             return {

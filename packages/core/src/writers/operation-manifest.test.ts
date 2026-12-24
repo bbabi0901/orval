@@ -79,6 +79,7 @@ const verbOptions = (
       schemas: [],
     },
     deprecated: false,
+    originalOperation: { responses: {} },
     ...overrides,
   }) as unknown as GeneratorVerbOptions;
 
@@ -138,6 +139,24 @@ describe('getOperationManifestEntry', () => {
     );
 
     expect(entry.url).toBe('https://petstore.test/v1/pets/{pet-id}');
+  });
+
+  it('prefers the operation servers over the spec servers', () => {
+    const entry = getOperationManifestEntry(
+      verbOptions({
+        originalOperation: {
+          servers: [{ url: 'https://operation.test' }],
+          responses: {},
+        },
+      }),
+      operation(),
+      createTestContextSpec({
+        spec,
+        output: { baseUrl: { getBaseUrlFromSpecification: true } },
+      }),
+    );
+
+    expect(entry.url).toBe('https://operation.test/pets/{pet-id}');
   });
 
   it('leaves the url out when the base URL is only known at runtime', () => {

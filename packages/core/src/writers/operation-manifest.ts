@@ -113,7 +113,9 @@ export function getOperationManifestEntry(
   const { output } = context;
   const pathItem = context.spec.paths?.[verbOptions.pathRoute];
   const base = getStaticBaseUrl(
-    pathItem?.servers ?? context.spec.servers,
+    verbOptions.originalOperation.servers ??
+      pathItem?.servers ??
+      context.spec.servers,
     output.baseUrl,
   );
 

@@ -66,6 +66,7 @@ const verbOptions = (
       schemas: [],
     },
     deprecated: false,
+    originalOperation: { responses: {} },
     ...overrides,
   }) as unknown as GeneratorVerbOptions;
 
